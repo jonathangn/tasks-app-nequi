@@ -1,59 +1,62 @@
-# TasksAppNequi
+# Tasks · APP · Nequi
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Aplicación de tareas (To-Do) construida con **Ionic 9 + Angular 22** como solución a la prueba técnica de Desarrollador Front-end Senior de Nequi.
 
-## Development server
+> Estado: **app base** — crear, completar y eliminar tareas con persistencia local. Pendiente: categorías, feature flag con Firebase Remote Config, builds Cordova (Android/iOS) y optimizaciones de rendimiento.
 
-To start a local development server, run:
+## Stack
 
-```bash
-ng serve
-```
+| Área | Tecnología |
+| --- | --- |
+| UI | Ionic 9 (standalone) |
+| Framework | Angular 22 (standalone, signals, zoneless, OnPush) |
+| Persistencia | IndexedDB vía `idb-keyval`, con respaldo en `localStorage` |
+| Tests unitarios | Vitest (`ng test`) |
+| Tests E2E | Playwright |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Requisitos
 
-## Code scaffolding
+- Node.js 22 LTS o superior
+- npm 11
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Puesta en marcha
 
 ```bash
-ng build
+npm install
+npm start            # ng serve → http://localhost:4200
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Scripts
 
-## Running unit tests
+| Comando | Qué hace |
+| --- | --- |
+| `npm start` | Servidor de desarrollo con recarga en caliente |
+| `npm run build` | Build de producción en `www/` (lista para Cordova) |
+| `npm test` | Tests unitarios con Vitest |
+| `npm run e2e` | Flujo completo en navegador con Playwright (levanta `ng serve` si no está corriendo) |
+| `SCREENSHOTS=1 npm run e2e` | Guarda capturas en `docs/screenshots/<fecha_hora>/` |
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+La primera vez que uses Playwright instala el navegador con `npx playwright install chromium`.
 
-```bash
-ng test
+## Estructura
+
+```
+src/app/
+├── core/
+│   ├── models.ts            # Modelo Task y generación de ids
+│   ├── storage-service.ts   # Adaptador IndexedDB → localStorage
+│   └── task-store.ts        # Estado con signals y guardado con debounce
+└── features/tasks/
+    ├── tasks.page.*         # Página de tareas (ruta lazy /tasks)
+    └── task-item.component.*# Fila de tarea: completar y deslizar para eliminar
 ```
 
-## Running end-to-end tests
+## Decisiones
 
-For end-to-end (e2e) testing, run:
+- **Estado con signals**: `TaskStore` expone las tareas como signal de solo lectura; los componentes no mutan el estado directamente.
+- **Persistencia asíncrona y con debounce**: los cambios se agrupan antes de escribir para no bloquear la UI; si IndexedDB no está disponible, se usa `localStorage`.
+- **Rutas lazy** desde el inicio, cada pantalla nueva no incrementa el bundle inicial.
 
-```bash
-ng e2e
-```
+## Capturas
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Las capturas de cada fase se guardan en [`docs/screenshots/`](docs/screenshots/).
