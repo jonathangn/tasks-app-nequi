@@ -1,0 +1,31 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Tareas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-list>
+    @for (t of store.tasks(); track t.id) {
+      <app-task-item
+        [task]="t"
+        (toggled)="store.toggleTask(t.id)"
+        (deleted)="store.deleteTask(t.id)"
+      />
+    }
+  </ion-list>
+</ion-content>
+
+<ion-footer>
+  <ion-toolbar>
+    <div class="add-task">
+      <ion-input
+        placeholder="Nueva tarea"
+        [value]="title()"
+        (ionInput)="title.set($event.detail.value ?? '')"
+        (keydown.enter)="addTask()"
+      ></ion-input>
+      <ion-button [disabled]="!title().trim()" (click)="addTask()">Agregar</ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>
