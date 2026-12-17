@@ -9,6 +9,7 @@ import {
   IonContent,
   IonFooter,
   IonHeader,
+  IonIcon,
   IonInput,
   IonLabel,
   IonList,
@@ -19,6 +20,8 @@ import {
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { flash } from 'ionicons/icons';
 import type { Category, CategoryFilter, Task } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
 import { CategoryFormComponent } from '../categories/category-form.component';
@@ -33,6 +36,7 @@ import { TaskItemComponent } from './task-item.component';
     IonContent,
     IonFooter,
     IonHeader,
+    IonIcon,
     IonInput,
     IonLabel,
     IonList,
@@ -50,6 +54,10 @@ import { TaskItemComponent } from './task-item.component';
 export class TasksPage {
   protected readonly store = inject(TaskStore);
   private readonly modalCtrl = inject(ModalController);
+
+  constructor() {
+    addIcons({ flash });
+  }
   private readonly actionSheetCtrl = inject(ActionSheetController);
   private readonly alertCtrl = inject(AlertController);
   protected readonly title = signal('');
@@ -65,6 +73,10 @@ export class TasksPage {
 
   protected setFilter(filter: CategoryFilter): void {
     this.store.categoryFilter.set(filter);
+  }
+
+  protected seedTasks(): void {
+    this.store.seedTasks();
   }
 
   protected setSelectedCategory(value: string | null | undefined): void {

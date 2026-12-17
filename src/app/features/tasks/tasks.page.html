@@ -1,5 +1,10 @@
 <ion-header>
   <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button size="small" aria-label="Generar 5.000 tareas" (click)="seedTasks()">
+        <ion-icon slot="icon-only" name="flash"></ion-icon>
+      </ion-button>
+    </ion-buttons>
     <ion-title>Tareas</ion-title>
     <ion-buttons slot="end">
       <ion-button routerLink="/categories">Categorías</ion-button>

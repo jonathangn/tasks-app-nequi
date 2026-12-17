@@ -41,6 +41,7 @@ describe('TasksPage', () => {
     deleteTask: ReturnType<typeof vi.fn>;
     renameTask: ReturnType<typeof vi.fn>;
     assignCategory: ReturnType<typeof vi.fn>;
+    seedTasks: ReturnType<typeof vi.fn>;
   };
 
   const categories: Category[] = [
@@ -100,6 +101,7 @@ describe('TasksPage', () => {
       deleteTask: vi.fn(),
       renameTask: vi.fn(),
       assignCategory: vi.fn(),
+      seedTasks: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -169,6 +171,14 @@ describe('TasksPage', () => {
 
     expect(fakeStore.toggleTask).toHaveBeenCalledWith('task-1');
     expect(fakeStore.deleteTask).toHaveBeenCalledWith('task-1');
+  });
+
+  it('dispara el seed de tareas desde el header', () => {
+    const seedButton = fixture.debugElement.queryAll(By.directive(IonButton))[0];
+
+    seedButton.triggerEventHandler('click', { target: seedButton.nativeElement });
+
+    expect(fakeStore.seedTasks).toHaveBeenCalledTimes(1);
   });
 
   it('muestra el enlace a categorías en el header', () => {

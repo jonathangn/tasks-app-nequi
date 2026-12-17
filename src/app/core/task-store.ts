@@ -135,6 +135,24 @@ export class TaskStore {
     this.markDirty('tasks');
   }
 
+  // Genera tareas de prueba alternando las categorías existentes.
+  public seedTasks(n = 5000): void {
+    const categories = this._categories();
+    const start = this._tasks().length;
+    const now = Date.now();
+    const seeded: Task[] = Array.from({ length: n }, (_, index) => ({
+      id: newId(),
+      title: `Tarea ${start + index + 1}`,
+      done: index % 3 === 0,
+      categoryId: categories.length ? categories[(start + index) % categories.length].id : null,
+      createdAt: new Date(now + index),
+      updatedAt: new Date(now + index),
+    }));
+
+    this._tasks.update((tasks) => [...tasks, ...seeded]);
+    this.markDirty('tasks');
+  }
+
   // Renombrar tarea.
   public renameTask(id: Id, title: string): void {
     const trimmed = title?.trim();

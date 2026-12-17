@@ -190,6 +190,29 @@ describe('TaskStore', () => {
     expect(store.tasks()[0].categoryId).toBeNull();
   });
 
+  it('genera tareas de prueba alternando categorías', () => {
+    const storage = new InMemoryStorage();
+    const store = new TaskStore(storage);
+    const first = store.addCategory('Trabajo', '#111111')!;
+    const second = store.addCategory('Ocio', '#222222')!;
+
+    store.seedTasks(3);
+
+    expect(store.tasks().map((task) => task.title)).toEqual(['Tarea 1', 'Tarea 2', 'Tarea 3']);
+    expect(store.tasks().map((task) => task.done)).toEqual([true, false, false]);
+    expect(store.tasks().map((task) => task.categoryId)).toEqual([first.id, second.id, first.id]);
+
+    store.seedTasks(2);
+
+    expect(store.tasks().map((task) => task.title)).toEqual([
+      'Tarea 1',
+      'Tarea 2',
+      'Tarea 3',
+      'Tarea 4',
+      'Tarea 5',
+    ]);
+  });
+
   it('renombra una tarea', () => {
     const storage = new InMemoryStorage();
     const store = new TaskStore(storage);
