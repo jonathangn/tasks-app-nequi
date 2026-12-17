@@ -1,4 +1,21 @@
-.done {
+.done .task-title {
   text-decoration: line-through;
   opacity: 0.6;
+}
+
+.task-category {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ion-color-medium);
+}
+
+.category-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }

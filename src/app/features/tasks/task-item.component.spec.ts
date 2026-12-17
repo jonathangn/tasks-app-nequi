@@ -63,4 +63,18 @@ describe('TaskItemComponent', () => {
 
     expect(selected).toHaveBeenCalledTimes(1);
   });
+
+  it('muestra el punto y nombre de la categoría', () => {
+    fixture.componentRef.setInput('category', {
+      id: 'cat-1',
+      name: 'Trabajo',
+      color: '#DA0081',
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.task-category')?.textContent).toContain('Trabajo');
+    expect(element.querySelector('.category-dot')).toBeTruthy();
+  });
 });

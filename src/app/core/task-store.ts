@@ -28,6 +28,15 @@ export class TaskStore {
   // Signal de solo lectura con las categorías.
   public readonly categories = this._categories.asReadonly();
 
+  // Búsqueda de categorías por id.
+  public readonly categoryById = computed(() => {
+    const map = new Map<Id, Category>();
+    for (const category of this._categories()) {
+      map.set(category.id, category);
+    }
+    return map;
+  });
+
   // Filtro activo de tareas.
   public readonly categoryFilter = signal<CategoryFilter>('all');
 

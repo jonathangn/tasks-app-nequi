@@ -7,7 +7,7 @@ import {
   IonItemSliding,
   IonLabel,
 } from '@ionic/angular';
-import type { Task } from '../../core/models';
+import type { Category, Task } from '../../core/models';
 
 @Component({
   selector: 'app-task-item',
@@ -17,6 +17,7 @@ import type { Task } from '../../core/models';
 })
 export class TaskItemComponent {
   readonly task = input.required<Task>();
+  readonly category = input<Category | undefined>();
   readonly toggled = output<void>();
   readonly deleted = output<void>();
   readonly selected = output<void>();

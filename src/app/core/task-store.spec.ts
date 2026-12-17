@@ -201,6 +201,14 @@ describe('TaskStore', () => {
     expect(store.tasks()[0].title).toBe('Título nuevo');
   });
 
+  it('indexa las categorías por id', () => {
+    const storage = new InMemoryStorage();
+    const store = new TaskStore(storage);
+    const category = store.addCategory('Trabajo', '#111111')!;
+
+    expect(store.categoryById().get(category.id)).toEqual(category);
+  });
+
   it('calcula contadores por categoría y sin categoría', () => {
     const storage = new InMemoryStorage();
     const store = new TaskStore(storage);

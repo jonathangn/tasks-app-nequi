@@ -34,6 +34,7 @@
     @for (t of store.filteredTasks(); track t.id) {
       <app-task-item
         [task]="t"
+        [category]="t.categoryId ? store.categoryById().get(t.categoryId) : undefined"
         (toggled)="store.toggleTask(t.id)"
         (deleted)="store.deleteTask(t.id)"
         (selected)="openTaskActions(t)"

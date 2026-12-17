@@ -34,6 +34,7 @@ describe('TasksPage', () => {
     categories: ReturnType<typeof signal<readonly Category[]>>;
     filteredTasks: ReturnType<typeof signal<readonly Task[]>>;
     categoryFilter: ReturnType<typeof signal<CategoryFilter>>;
+    categoryById: ReturnType<typeof signal<Map<string, Category>>>;
     counts: ReturnType<typeof signal<{ byCategory: Map<string, number>; uncategorized: number }>>;
     addTask: ReturnType<typeof vi.fn>;
     toggleTask: ReturnType<typeof vi.fn>;
@@ -89,6 +90,7 @@ describe('TasksPage', () => {
       categories: signal<readonly Category[]>(categories),
       filteredTasks: signal<readonly Task[]>(tasks),
       categoryFilter: signal<CategoryFilter>('all'),
+      categoryById: signal(new Map<string, Category>([['cat-1', categories[0]]])),
       counts: signal({
         byCategory: new Map<string, number>([['cat-1', 1]]),
         uncategorized: 1,
@@ -123,6 +125,7 @@ describe('TasksPage', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Comprar pan');
     expect(element.textContent).toContain('Pagar luz');
+    expect(items[1].nativeElement.textContent).toContain('Trabajo');
   });
 
   it('agrega una tarea con el botón', () => {
