@@ -13,6 +13,7 @@ import { IonSelect } from '@ionic/angular/ion-select';
 import { ModalController } from '@ionic/angular/modal-controller';
 import { provideIonicAngular } from '@ionic/angular/provide';
 import type { Category, CategoryFilter, Task } from '../../core/models';
+import { RemoteConfigService } from '../../core/remote-config.service';
 import { TaskStore } from '../../core/task-store';
 import { CategoryFormComponent } from '../categories/category-form.component';
 import { TaskItemComponent } from './task-item.component';
@@ -28,6 +29,7 @@ describe('TasksPage', () => {
   let actionSheetCtrl: { create: ReturnType<typeof vi.fn> };
   let alertPresent: ReturnType<typeof vi.fn>;
   let alertCtrl: { create: ReturnType<typeof vi.fn> };
+  let categoriesEnabled: ReturnType<typeof signal<boolean>>;
   let fakeStore: {
     tasks: ReturnType<typeof signal<readonly Task[]>>;
     categories: ReturnType<typeof signal<readonly Category[]>>;
@@ -85,6 +87,7 @@ describe('TasksPage', () => {
     alertCtrl = {
       create: vi.fn().mockResolvedValue({ present: alertPresent }),
     };
+    categoriesEnabled = signal(true);
     fakeStore = {
       tasks: signal<readonly Task[]>(tasks),
       categories: signal<readonly Category[]>(categories),
@@ -109,6 +112,7 @@ describe('TasksPage', () => {
         provideIonicAngular({}),
         provideRouter([]),
         { provide: TaskStore, useValue: fakeStore },
+        { provide: RemoteConfigService, useValue: { categoriesEnabled } },
         { provide: ModalController, useValue: modalCtrl },
         { provide: ActionSheetController, useValue: actionSheetCtrl },
         { provide: AlertController, useValue: alertCtrl },
@@ -374,5 +378,37 @@ describe('TasksPage', () => {
     sheetOptions.buttons[2].handler();
 
     expect(fakeStore.deleteTask).toHaveBeenCalledWith('task-1');
+  });
+
+  it('oculta categorías y crea tareas sin categoría cuando el flag está apagado', () => {
+    fakeStore.categoryFilter.set('cat-1');
+    categoriesEnabled.set(false);
+    fixture.detectChanges();
+
+    expect(fakeStore.categoryFilter()).toBe('all');
+    expect(fixture.debugElement.queryAll(By.directive(IonChip))).toHaveLength(0);
+    expect(fixture.debugElement.query(By.directive(IonSelect))).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Categorías');
+
+    const items = fixture.debugElement.queryAll(By.directive(TaskItemComponent));
+    expect(items[1].nativeElement.querySelector('.category-dot')).toBeNull();
+
+    (component as any).title.set('Sin categoría forzada');
+    (component as any).addTask();
+    expect(fakeStore.addTask).toHaveBeenCalledWith('Sin categoría forzada', null);
+  });
+
+  it('omite cambiar categoría en la hoja de acciones cuando el flag está apagado', async () => {
+    categoriesEnabled.set(false);
+    fixture.detectChanges();
+
+    await (component as any).openTaskActions(tasks[0]);
+
+    const options = actionSheetCtrl.create.mock.calls[0][0];
+    expect(options.buttons.map((button: { text?: string }) => button.text)).toEqual([
+      'Renombrar',
+      'Eliminar',
+      'Cancelar',
+    ]);
   });
 });

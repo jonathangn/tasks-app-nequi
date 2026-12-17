@@ -1,5 +1,5 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { Component, inject, linkedSignal, signal } from '@angular/core';
+import { Component, effect, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActionSheetController } from '@ionic/angular/action-sheet-controller';
 import { AlertController } from '@ionic/angular/alert-controller';
@@ -22,6 +22,7 @@ import { ModalController } from '@ionic/angular/modal-controller';
 import { addIcons } from 'ionicons';
 import { flash } from 'ionicons/icons';
 import type { Category, CategoryFilter, Task } from '../../core/models';
+import { RemoteConfigService } from '../../core/remote-config.service';
 import { TaskStore } from '../../core/task-store';
 import { CategoryFormComponent } from '../categories/category-form.component';
 import { TaskItemComponent } from './task-item.component';
@@ -54,9 +55,16 @@ import { TaskItemComponent } from './task-item.component';
 export class TasksPage {
   protected readonly store = inject(TaskStore);
   private readonly modalCtrl = inject(ModalController);
+  private readonly remoteConfig = inject(RemoteConfigService);
+  protected readonly categoriesEnabled = this.remoteConfig.categoriesEnabled;
 
   constructor() {
     addIcons({ flash });
+    effect(() => {
+      if (!this.categoriesEnabled()) {
+        this.store.categoryFilter.set('all');
+      }
+    });
   }
   private readonly actionSheetCtrl = inject(ActionSheetController);
   private readonly alertCtrl = inject(AlertController);
@@ -88,34 +96,39 @@ export class TasksPage {
   protected addTask(): void {
     const title = this.title().trim();
     if (!title) return;
-    this.store.addTask(title, this.selectedCategoryId());
+    this.store.addTask(title, this.categoriesEnabled() ? this.selectedCategoryId() : null);
     this.title.set('');
   }
 
   protected async openTaskActions(task: Task): Promise<void> {
+    const buttons = [
+      {
+        text: 'Renombrar',
+        handler: () => this.openRenameAlert(task),
+      },
+      ...(this.categoriesEnabled()
+        ? [
+            {
+              text: 'Cambiar categoría',
+              handler: () => this.openCategoryAlert(task),
+            },
+          ]
+        : []),
+      {
+        text: 'Eliminar',
+        role: 'destructive',
+        handler: () => {
+          this.store.deleteTask(task.id);
+        },
+      },
+      {
+        text: 'Cancelar',
+        role: 'cancel',
+      },
+    ];
     const sheet = await this.actionSheetCtrl.create({
       header: task.title,
-      buttons: [
-        {
-          text: 'Renombrar',
-          handler: () => this.openRenameAlert(task),
-        },
-        {
-          text: 'Cambiar categoría',
-          handler: () => this.openCategoryAlert(task),
-        },
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: () => {
-            this.store.deleteTask(task.id);
-          },
-        },
-        {
-          text: 'Cancelar',
-          role: 'cancel',
-        },
-      ],
+      buttons,
     });
     await sheet.present();
   }
@@ -174,6 +187,7 @@ export class TasksPage {
   }
 
   protected async openCreateCategory(): Promise<void> {
+    if (!this.categoriesEnabled()) return;
     const modal = await this.modalCtrl.create({
       component: CategoryFormComponent,
       componentProps: { category: null },

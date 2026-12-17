@@ -52,6 +52,8 @@ test.beforeEach(async ({ page }) => {
       config: { animated: false, rippleEffect: false },
     };
   });
+  // Sin red hacia Firebase: los tests no dependen del valor publicado en la consola.
+  await page.route('**/*.googleapis.com/**', (route) => route.abort());
 });
 
 test('crea categoría, asigna tareas, filtra y persiste', async ({ page }) => {
@@ -210,4 +212,21 @@ test('genera 5.000 tareas y solo pinta las visibles', async ({ page }) => {
     .locator('cdk-virtual-scroll-viewport')
     .evaluate((viewport) => (viewport.scrollTop = viewport.scrollHeight));
   await expect(page.locator('app-task-item').filter({ hasText: 'Tarea 5000' })).toBeVisible();
+});
+
+test('con el flag apagado oculta categorías y bloquea /categories', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('remote-config:categories_enabled', 'false');
+  });
+
+  await page.goto('/tasks');
+  await expect(page.locator('ion-chip')).toHaveCount(0);
+  await expect(page.locator('ion-select')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Categorías' })).toHaveCount(0);
+
+  await addTask(page, 'Sin categoría');
+  await expect(page.locator('app-task-item').filter({ hasText: 'Sin categoría' })).toBeVisible();
+
+  await page.goto('/categories');
+  await expect(page).toHaveURL(/\/tasks$/);
 });
