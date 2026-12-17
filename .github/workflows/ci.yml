@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Lint, tests and web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx ng test --watch=false
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: www, path: www, retention-days: 7 }
+
+  android:
+    name: Android APK (Cordova)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.2' }
+      - name: Install Android build-tools 36
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - run: npm ci
+      - run: npm run build
+      - run: npx cordova platform add android --nosave
+      - run: npx cordova build android --debug
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk dist/Tareas-debug.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android-apk, path: dist/Tareas-debug.apk }
+
+  ios:
+    name: iOS IPA unsigned (Cordova)
+    needs: test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: bash scripts/build-ios-unsigned.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-ipa, path: dist/Tareas-unsigned.ipa }
+
+  release:
+    name: GitHub Release with APK + IPA
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Tareas-debug.apk
+            dist/Tareas-unsigned.ipa
