@@ -11,6 +11,10 @@ En [Releases](https://github.com/jonathangn/tasks-app-nequi/releases/latest), ge
 - `Tareas-debug.apk`: Android 7.0+ (API 24). Se instala directo, permitiendo orígenes desconocidos.
 - `Tareas-unsigned.ipa`: iOS 13+, **sin firma** (no hay cuenta de Apple Developer). Para instalarlo en un iPhone hay que firmarlo de nuevo (Xcode con Apple ID gratuito, Sideloadly o AltStore).
 
+## Respuestas de la prueba
+
+Desafíos, técnicas de optimización y cómo se aseguró la calidad: [`docs/respuestas.md`](docs/respuestas.md).
+
 ## Stack
 
 | Área            | Tecnología                                                 |
