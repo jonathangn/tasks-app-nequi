@@ -1,6 +1,8 @@
 import { Component, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  ActionSheetController,
+  AlertController,
   IonButtons,
   IonButton,
   IonChip,
@@ -17,7 +19,7 @@ import {
   IonToolbar,
   ModalController,
 } from '@ionic/angular';
-import type { Category, CategoryFilter } from '../../core/models';
+import type { Category, CategoryFilter, Task } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
 import { CategoryFormComponent } from '../categories/category-form.component';
 import { TaskItemComponent } from './task-item.component';
@@ -48,6 +50,8 @@ import { TaskItemComponent } from './task-item.component';
 export class TasksPage {
   protected readonly store = inject(TaskStore);
   private readonly modalCtrl = inject(ModalController);
+  private readonly actionSheetCtrl = inject(ActionSheetController);
+  private readonly alertCtrl = inject(AlertController);
   protected readonly title = signal('');
 
   protected readonly selectedCategoryId = linkedSignal<CategoryFilter, string | null>({
@@ -72,6 +76,87 @@ export class TasksPage {
     if (!title) return;
     this.store.addTask(title, this.selectedCategoryId());
     this.title.set('');
+  }
+
+  protected async openTaskActions(task: Task): Promise<void> {
+    const sheet = await this.actionSheetCtrl.create({
+      header: task.title,
+      buttons: [
+        {
+          text: 'Renombrar',
+          handler: () => this.openRenameAlert(task),
+        },
+        {
+          text: 'Cambiar categoría',
+          handler: () => this.openCategoryAlert(task),
+        },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: () => {
+            this.store.deleteTask(task.id);
+          },
+        },
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+        },
+      ],
+    });
+    await sheet.present();
+  }
+
+  private async openRenameAlert(task: Task): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Renombrar tarea',
+      inputs: [{ name: 'title', type: 'text', value: task.title }],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Guardar',
+          role: 'confirm',
+          handler: (data: { title?: string }) => {
+            if (!data.title?.trim()) return false;
+            this.store.renameTask(task.id, data.title);
+            return true;
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  private async openCategoryAlert(task: Task): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Cambiar categoría',
+      inputs: [
+        {
+          type: 'radio',
+          name: 'category',
+          label: 'Sin categoría',
+          value: '',
+          checked: task.categoryId === null,
+        },
+        ...this.store.categories().map((category) => ({
+          type: 'radio' as const,
+          name: 'category',
+          label: category.name,
+          value: category.id,
+          checked: task.categoryId === category.id,
+        })),
+      ],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Guardar',
+          role: 'confirm',
+          handler: (value: string | undefined) => {
+            this.store.assignCategory(task.id, value || null);
+          },
+        },
+      ],
+    });
+    await alert.present();
   }
 
   protected async openCreateCategory(): Promise<void> {

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { IonCheckbox, IonItemOption } from '@ionic/angular';
+import { IonCheckbox, IonItem, IonItemOption } from '@ionic/angular';
 import type { Task } from '../../core/models';
 import { TaskItemComponent } from './task-item.component';
 
@@ -52,5 +52,15 @@ describe('TaskItemComponent', () => {
 
     expect(toggled).toHaveBeenCalledTimes(1);
     expect(deleted).toHaveBeenCalledTimes(1);
+  });
+
+  it('emite selected al pulsar la fila', () => {
+    const selected = vi.fn();
+    component.selected.subscribe(selected);
+
+    const item = fixture.debugElement.query(By.directive(IonItem));
+    item.triggerEventHandler('click', { target: item.nativeElement });
+
+    expect(selected).toHaveBeenCalledTimes(1);
   });
 });

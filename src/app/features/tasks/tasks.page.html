@@ -36,6 +36,7 @@
         [task]="t"
         (toggled)="store.toggleTask(t.id)"
         (deleted)="store.deleteTask(t.id)"
+        (selected)="openTaskActions(t)"
       />
     }
   </ion-list>

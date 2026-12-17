@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import {
+  ActionSheetController,
+  AlertController,
   IonButton,
   IonCheckbox,
   IonChip,
@@ -23,6 +25,10 @@ describe('TasksPage', () => {
   let modalPresent: ReturnType<typeof vi.fn>;
   let modalDidDismiss: ReturnType<typeof vi.fn>;
   let modalCtrl: { create: ReturnType<typeof vi.fn> };
+  let actionSheetPresent: ReturnType<typeof vi.fn>;
+  let actionSheetCtrl: { create: ReturnType<typeof vi.fn> };
+  let alertPresent: ReturnType<typeof vi.fn>;
+  let alertCtrl: { create: ReturnType<typeof vi.fn> };
   let fakeStore: {
     tasks: ReturnType<typeof signal<readonly Task[]>>;
     categories: ReturnType<typeof signal<readonly Category[]>>;
@@ -32,6 +38,8 @@ describe('TasksPage', () => {
     addTask: ReturnType<typeof vi.fn>;
     toggleTask: ReturnType<typeof vi.fn>;
     deleteTask: ReturnType<typeof vi.fn>;
+    renameTask: ReturnType<typeof vi.fn>;
+    assignCategory: ReturnType<typeof vi.fn>;
   };
 
   const categories: Category[] = [
@@ -68,6 +76,14 @@ describe('TasksPage', () => {
     modalCtrl = {
       create: vi.fn().mockResolvedValue({ present: modalPresent, onDidDismiss: modalDidDismiss }),
     };
+    actionSheetPresent = vi.fn().mockResolvedValue(undefined);
+    actionSheetCtrl = {
+      create: vi.fn().mockResolvedValue({ present: actionSheetPresent }),
+    };
+    alertPresent = vi.fn().mockResolvedValue(undefined);
+    alertCtrl = {
+      create: vi.fn().mockResolvedValue({ present: alertPresent }),
+    };
     fakeStore = {
       tasks: signal<readonly Task[]>(tasks),
       categories: signal<readonly Category[]>(categories),
@@ -80,6 +96,8 @@ describe('TasksPage', () => {
       addTask: vi.fn(),
       toggleTask: vi.fn(),
       deleteTask: vi.fn(),
+      renameTask: vi.fn(),
+      assignCategory: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -89,6 +107,8 @@ describe('TasksPage', () => {
         provideRouter([]),
         { provide: TaskStore, useValue: fakeStore },
         { provide: ModalController, useValue: modalCtrl },
+        { provide: ActionSheetController, useValue: actionSheetCtrl },
+        { provide: AlertController, useValue: alertCtrl },
       ],
     }).compileComponents();
 
@@ -254,5 +274,81 @@ describe('TasksPage', () => {
     button.triggerEventHandler('click', { target: button.nativeElement });
 
     expect(fakeStore.addTask).toHaveBeenCalledWith('Tarea heredada', 'cat-1');
+  });
+
+  it('abre la hoja de acciones al pulsar una tarea', async () => {
+    const item = fixture.debugElement.query(By.directive(TaskItemComponent));
+    item.triggerEventHandler('selected', null);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(actionSheetCtrl.create).toHaveBeenCalledTimes(1);
+    const options = actionSheetCtrl.create.mock.calls[0][0];
+    expect(options.header).toBe('Comprar pan');
+    expect(options.buttons.map((button: { text?: string }) => button.text)).toEqual([
+      'Renombrar',
+      'Cambiar categoría',
+      'Eliminar',
+      'Cancelar',
+    ]);
+    expect(actionSheetPresent).toHaveBeenCalled();
+  });
+
+  it('renombra una tarea desde la hoja de acciones', async () => {
+    await (component as any).openTaskActions(tasks[0]);
+    const sheetOptions = actionSheetCtrl.create.mock.calls[0][0];
+
+    await sheetOptions.buttons[0].handler();
+
+    const alertOptions = alertCtrl.create.mock.calls[0][0];
+    expect(alertOptions.header).toBe('Renombrar tarea');
+    expect(alertOptions.inputs).toEqual([{ name: 'title', type: 'text', value: 'Comprar pan' }]);
+
+    expect(alertOptions.buttons[1].handler({ title: '   ' })).toBe(false);
+    expect(fakeStore.renameTask).not.toHaveBeenCalled();
+
+    alertOptions.buttons[1].handler({ title: 'Nuevo título' });
+
+    expect(fakeStore.renameTask).toHaveBeenCalledWith('task-1', 'Nuevo título');
+  });
+
+  it('cambia la categoría con alerta de radios', async () => {
+    await (component as any).openTaskActions(tasks[0]);
+    const sheetOptions = actionSheetCtrl.create.mock.calls[0][0];
+
+    await sheetOptions.buttons[1].handler();
+
+    const alertOptions = alertCtrl.create.mock.calls[0][0];
+    expect(alertOptions.header).toBe('Cambiar categoría');
+    expect(alertOptions.inputs).toEqual([
+      {
+        type: 'radio',
+        name: 'category',
+        label: 'Sin categoría',
+        value: '',
+        checked: true,
+      },
+      {
+        type: 'radio',
+        name: 'category',
+        label: 'Trabajo',
+        value: 'cat-1',
+        checked: false,
+      },
+    ]);
+
+    alertOptions.buttons[1].handler('cat-1');
+    expect(fakeStore.assignCategory).toHaveBeenCalledWith('task-1', 'cat-1');
+
+    alertOptions.buttons[1].handler('');
+    expect(fakeStore.assignCategory).toHaveBeenLastCalledWith('task-1', null);
+  });
+
+  it('elimina la tarea desde la hoja de acciones', async () => {
+    await (component as any).openTaskActions(tasks[0]);
+    const sheetOptions = actionSheetCtrl.create.mock.calls[0][0];
+
+    sheetOptions.buttons[2].handler();
+
+    expect(fakeStore.deleteTask).toHaveBeenCalledWith('task-1');
   });
 });

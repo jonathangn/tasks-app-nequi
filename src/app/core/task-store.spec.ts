@@ -190,6 +190,17 @@ describe('TaskStore', () => {
     expect(store.tasks()[0].categoryId).toBeNull();
   });
 
+  it('renombra una tarea', () => {
+    const storage = new InMemoryStorage();
+    const store = new TaskStore(storage);
+    store.addTask('Título viejo');
+    const id = store.tasks()[0].id;
+
+    store.renameTask(id, '  Título nuevo  ');
+
+    expect(store.tasks()[0].title).toBe('Título nuevo');
+  });
+
   it('calcula contadores por categoría y sin categoría', () => {
     const storage = new InMemoryStorage();
     const store = new TaskStore(storage);

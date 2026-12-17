@@ -126,6 +126,24 @@ export class TaskStore {
     this.markDirty('tasks');
   }
 
+  // Renombrar tarea.
+  public renameTask(id: Id, title: string): void {
+    const trimmed = title?.trim();
+    if (!trimmed) {
+      console.warn('Título inválido');
+      return;
+    }
+    const task = this._tasks().find((t) => t.id === id);
+    if (!task) {
+      console.warn(`Tarea con id ${id} no encontrada`);
+      return;
+    }
+    this._tasks.update((tasks) =>
+      tasks.map((t) => (t.id === id ? { ...t, title: trimmed, updatedAt: new Date() } : t)),
+    );
+    this.markDirty('tasks');
+  }
+
   // Alternar estado de completado.
   public toggleTask(id: string): void {
     const task = this._tasks().find((t) => t.id === id);

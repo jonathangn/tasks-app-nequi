@@ -1,6 +1,11 @@
 <ion-item-sliding>
-  <ion-item>
-    <ion-checkbox slot="start" [checked]="task().done" (ionChange)="toggled.emit()"></ion-checkbox>
+  <ion-item [button]="true" (click)="selected.emit()">
+    <ion-checkbox
+      slot="start"
+      [checked]="task().done"
+      (ionChange)="toggled.emit()"
+      (click)="$event.stopPropagation()"
+    ></ion-checkbox>
     <ion-label [class.done]="task().done">{{ task().title }}</ion-label>
   </ion-item>
   <ion-item-options side="end">

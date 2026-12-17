@@ -19,4 +19,5 @@ export class TaskItemComponent {
   readonly task = input.required<Task>();
   readonly toggled = output<void>();
   readonly deleted = output<void>();
+  readonly selected = output<void>();
 }
