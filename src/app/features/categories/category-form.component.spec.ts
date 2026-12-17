@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { IonButton, IonInput, ModalController, provideIonicAngular } from '@ionic/angular';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
+import { provideIonicAngular } from '@ionic/angular/provide';
 import type { Category } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
 import { CategoryFormComponent } from './category-form.component';

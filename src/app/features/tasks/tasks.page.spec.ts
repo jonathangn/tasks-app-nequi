@@ -2,17 +2,15 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import {
-  ActionSheetController,
-  AlertController,
-  IonButton,
-  IonCheckbox,
-  IonChip,
-  IonInput,
-  IonSelect,
-  ModalController,
-  provideIonicAngular,
-} from '@ionic/angular';
+import { ActionSheetController } from '@ionic/angular/action-sheet-controller';
+import { AlertController } from '@ionic/angular/alert-controller';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonChip } from '@ionic/angular/ion-chip';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { ModalController } from '@ionic/angular/modal-controller';
+import { provideIonicAngular } from '@ionic/angular/provide';
 import type { Category, CategoryFilter, Task } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
 import { CategoryFormComponent } from '../categories/category-form.component';

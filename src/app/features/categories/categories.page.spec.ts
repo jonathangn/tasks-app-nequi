@@ -1,14 +1,12 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import {
-  IonBackButton,
-  IonIcon,
-  IonItemOption,
-  IonItemSliding,
-  ModalController,
-  provideIonicAngular,
-} from '@ionic/angular';
+import { IonBackButton } from '@ionic/angular/ion-back-button';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonItemOption } from '@ionic/angular/ion-item-option';
+import { IonItemSliding } from '@ionic/angular/ion-item-sliding';
+import { ModalController } from '@ionic/angular/modal-controller';
+import { provideIonicAngular } from '@ionic/angular/provide';
 import type { Category, Task } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
 import { CategoriesPage } from './categories.page';

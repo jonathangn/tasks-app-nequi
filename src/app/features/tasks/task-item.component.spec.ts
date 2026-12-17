@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { IonCheckbox, IonItem, IonItemOption } from '@ionic/angular';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonItemOption } from '@ionic/angular/ion-item-option';
 import type { Task } from '../../core/models';
 import { TaskItemComponent } from './task-item.component';
 
