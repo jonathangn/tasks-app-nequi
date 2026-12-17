@@ -9,5 +9,13 @@
   </head>
   <body>
     <app-root></app-root>
+    <script>
+      // cordova.js solo existe dentro de la app nativa (https://localhost en Android, app://localhost en iOS).
+      if (location.port === '' && /^(https|app):$/.test(location.protocol)) {
+        var s = document.createElement('script');
+        s.src = 'cordova.js';
+        document.body.appendChild(s);
+      }
+    </script>
   </body>
 </html>

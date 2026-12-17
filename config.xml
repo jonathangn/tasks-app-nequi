@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="co.jdevolution.tasksnequi" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Tareas</name>
+    <description>Tareas con categorías. Ionic + Angular.</description>
+    <author href="https://github.com/jonathangn">Jonathan G Nieto</author>
+    <content src="index.html" />
+
+    <!-- Firebase endpoints used by Remote Config (web SDK). -->
+    <access origin="https://*.googleapis.com" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="BackgroundColor" value="0xFFFFFFFF" />
+    <preference name="Orientation" value="portrait" />
+
+    <platform name="android">
+        <!-- Serve the app from https://localhost (WebViewAssetLoader): ES modules + IndexedDB work like on the web. -->
+        <preference name="AndroidInsecureFileModeEnabled" value="false" />
+        <preference name="AndroidWindowSplashScreenAnimatedIcon" value="resources/android/splash-icon.png" />
+        <preference name="AndroidWindowSplashScreenBackground" value="#FFFFFF" />
+        <preference name="android-minSdkVersion" value="24" />
+        <preference name="android-targetSdkVersion" value="36" />
+        <icon src="resources/icon.png" />
+    </platform>
+
+    <platform name="ios">
+        <!-- Custom scheme so lazy-loaded ES module chunks load (file:// would block them). -->
+        <preference name="scheme" value="app" />
+        <preference name="hostname" value="localhost" />
+        <preference name="deployment-target" value="13.0" />
+        <icon src="resources/icon.png" width="1024" height="1024" />
+    </platform>
+</widget>
