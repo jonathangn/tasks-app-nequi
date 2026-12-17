@@ -191,3 +191,23 @@ test('crea, edita y elimina categorías desde su pantalla', async ({ page }) => 
     page.locator('ion-item-sliding').filter({ hasText: 'Ocio y tiempo libre' }),
   ).toHaveCount(0);
 });
+
+test('genera 5.000 tareas y solo pinta las visibles', async ({ page }) => {
+  await page.goto('/tasks');
+  await createCategoryFromTasks(page, 'Trabajo');
+  await page.locator('ion-chip').filter({ hasText: 'Todas' }).click();
+
+  await page.locator('ion-header ion-buttons[slot="start"] ion-button').click();
+  await expect(page.locator('ion-chip').filter({ hasText: 'Todas (5000)' })).toBeVisible();
+
+  // Con scroll virtual el DOM solo tiene las filas visibles más un buffer.
+  const rendered = await page.locator('app-task-item').count();
+  expect(rendered).toBeGreaterThan(0);
+  expect(rendered).toBeLessThan(60);
+  await shot(page, '07-5000-tareas-virtualizadas');
+
+  await page
+    .locator('cdk-virtual-scroll-viewport')
+    .evaluate((viewport) => (viewport.scrollTop = viewport.scrollHeight));
+  await expect(page.locator('app-task-item').filter({ hasText: 'Tarea 5000' })).toBeVisible();
+});
