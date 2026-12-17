@@ -170,6 +170,39 @@ describe('TaskStore', () => {
     expect(storage.writeSpy).toHaveBeenCalledWith('categories:v1', store.categories());
   });
 
+  it('agrega una tarea asignada a una categoría', () => {
+    const storage = new InMemoryStorage();
+    const store = new TaskStore(storage);
+    const category = store.addCategory('Trabajo', '#111111')!;
+
+    store.addTask('Tarea con categoría', category.id);
+
+    expect(store.tasks()[0].categoryId).toBe(category.id);
+  });
+
+  it('agrega la tarea sin categoría si la categoría no existe', () => {
+    const storage = new InMemoryStorage();
+    const store = new TaskStore(storage);
+
+    store.addTask('Tarea huérfana', 'cat-inexistente');
+
+    expect(store.tasks()).toHaveLength(1);
+    expect(store.tasks()[0].categoryId).toBeNull();
+  });
+
+  it('calcula contadores por categoría y sin categoría', () => {
+    const storage = new InMemoryStorage();
+    const store = new TaskStore(storage);
+    const category = store.addCategory('Trabajo', '#111111')!;
+
+    store.addTask('Sin categoría');
+    store.addTask('Con categoría 1', category.id);
+    store.addTask('Con categoría 2', category.id);
+
+    expect(store.counts().byCategory.get(category.id)).toBe(2);
+    expect(store.counts().uncategorized).toBe(1);
+  });
+
   it('filtra tareas por todas, sin categoría o una categoría concreta', () => {
     const storage = new InMemoryStorage();
     const store = new TaskStore(storage);

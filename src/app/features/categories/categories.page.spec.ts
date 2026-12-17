@@ -22,6 +22,7 @@ describe('CategoriesPage', () => {
   let fakeStore: {
     tasks: ReturnType<typeof signal<readonly Task[]>>;
     categories: ReturnType<typeof signal<readonly Category[]>>;
+    counts: ReturnType<typeof signal<{ byCategory: Map<string, number>; uncategorized: number }>>;
     deleteCategory: ReturnType<typeof vi.fn>;
   };
 
@@ -65,6 +66,10 @@ describe('CategoriesPage', () => {
     fakeStore = {
       tasks: signal<readonly Task[]>(tasks),
       categories: signal<readonly Category[]>(categories),
+      counts: signal({
+        byCategory: new Map<string, number>([['cat-1', 2]]),
+        uncategorized: 0,
+      }),
       deleteCategory: vi.fn(),
     };
 

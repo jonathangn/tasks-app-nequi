@@ -8,8 +8,30 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <div class="chip-rail">
+    <ion-chip [class.active]="store.categoryFilter() === 'all'" (click)="setFilter('all')">
+      <ion-label>Todas ({{ store.tasks().length }})</ion-label>
+    </ion-chip>
+
+    @for (category of store.categories(); track category.id) {
+      <ion-chip
+        [class.active]="store.categoryFilter() === category.id"
+        (click)="setFilter(category.id)"
+      >
+        <span class="chip-dot" [style.background]="category.color" aria-hidden="true"></span>
+        <ion-label>{{ category.name }} ({{ countFor(category.id) }})</ion-label>
+      </ion-chip>
+    }
+
+    <ion-chip [class.active]="store.categoryFilter() === 'none'" (click)="setFilter('none')">
+      <ion-label>Sin categoría ({{ store.counts().uncategorized }})</ion-label>
+    </ion-chip>
+
+    <ion-chip (click)="openCreateCategory()">+ Nueva</ion-chip>
+  </div>
+
   <ion-list>
-    @for (t of store.tasks(); track t.id) {
+    @for (t of store.filteredTasks(); track t.id) {
       <app-task-item
         [task]="t"
         (toggled)="store.toggleTask(t.id)"
@@ -28,6 +50,17 @@
         (ionInput)="title.set($event.detail.value ?? '')"
         (keydown.enter)="addTask()"
       ></ion-input>
+      <ion-select
+        aria-label="Categoría"
+        placeholder="Sin categoría"
+        [value]="selectedCategoryId() ?? ''"
+        (ionChange)="setSelectedCategory($event.detail.value)"
+      >
+        <ion-select-option value="">Sin categoría</ion-select-option>
+        @for (category of store.categories(); track category.id) {
+          <ion-select-option [value]="category.id">{{ category.name }}</ion-select-option>
+        }
+      </ion-select>
       <ion-button [disabled]="!title().trim()" (click)="addTask()">Agregar</ion-button>
     </div>
   </ion-toolbar>

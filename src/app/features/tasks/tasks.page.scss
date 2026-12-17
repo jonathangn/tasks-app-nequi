@@ -1,6 +1,41 @@
+.chip-rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+}
+
+.chip-rail ion-chip {
+  flex-shrink: 0;
+}
+
+.chip-rail ion-chip.active {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+}
+
+.chip-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
 .add-task {
   display: flex;
   align-items: center;
   gap: 8px;
   padding-inline: 8px;
+}
+
+.add-task ion-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-task ion-select {
+  max-width: 110px;
 }

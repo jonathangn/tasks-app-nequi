@@ -40,6 +40,20 @@ export class TaskStore {
     return tasks.filter((t) => t.categoryId === filter);
   });
 
+  // Contadores de tareas por categoría y sin categoría.
+  public readonly counts = computed(() => {
+    const byCategory = new Map<string, number>();
+    let uncategorized = 0;
+    for (const task of this._tasks()) {
+      if (task.categoryId === null) {
+        uncategorized++;
+      } else {
+        byCategory.set(task.categoryId, (byCategory.get(task.categoryId) ?? 0) + 1);
+      }
+    }
+    return { byCategory, uncategorized };
+  });
+
   // Emite cuando hay cambios y programa el guardado con debounce.
   private readonly persist$ = new Subject<void>();
   private readonly dirtyKeys = new Set<DirtyKey>();
@@ -87,7 +101,7 @@ export class TaskStore {
   }
 
   // Agregar tarea.
-  public addTask(title: string): void {
+  public addTask(title: string, categoryId: Id | null = null): void {
     if (!title || typeof title !== 'string') {
       console.warn('Título inválido');
       return;
@@ -97,12 +111,14 @@ export class TaskStore {
       console.warn('Título inválido');
       return;
     }
+    const exists = categoryId === null || this._categories().some((c) => c.id === categoryId);
+    const resolvedCategoryId = exists ? categoryId : null;
     const now = new Date();
     const newTask: Task = {
       id: newId(),
       title: trimmed,
       done: false,
-      categoryId: null,
+      categoryId: resolvedCategoryId,
       createdAt: now,
       updatedAt: now,
     };

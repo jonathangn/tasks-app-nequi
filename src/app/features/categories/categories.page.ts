@@ -57,22 +57,12 @@ export class CategoriesPage {
     addIcons({ add });
   }
 
-  protected readonly taskCounts = computed(() => {
-    const counts = new Map<string, number>();
-    for (const task of this.store.tasks()) {
-      if (task.categoryId !== null) {
-        counts.set(task.categoryId, (counts.get(task.categoryId) ?? 0) + 1);
-      }
-    }
-    return counts;
-  });
-
   protected readonly pendingDelete = signal<Category | null>(null);
 
   protected readonly deleteMessage = computed(() => {
     const category = this.pendingDelete();
     if (!category) return '';
-    const count = this.taskCounts().get(category.id) ?? 0;
+    const count = this.store.counts().byCategory.get(category.id) ?? 0;
     const tasksText = count === 1 ? '1 tarea quedará' : `${count} tareas quedarán`;
     return `Se eliminará "${category.name}". ${tasksText} "Sin categoría".`;
   });
@@ -97,7 +87,7 @@ export class CategoriesPage {
   ];
 
   protected countFor(categoryId: string): number {
-    return this.taskCounts().get(categoryId) ?? 0;
+    return this.store.counts().byCategory.get(categoryId) ?? 0;
   }
 
   protected async openCreate(): Promise<void> {
