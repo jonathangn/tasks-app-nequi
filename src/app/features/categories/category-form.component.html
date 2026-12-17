@@ -1,0 +1,47 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ category ? 'Editar categoría' : 'Nueva categoría' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">Cancelar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-input
+    label="Nombre"
+    label-placement="stacked"
+    placeholder="Nombre de la categoría"
+    [value]="name()"
+    (ionInput)="name.set($event.detail.value ?? ''); formError.set('')"
+    (keydown.enter)="save()"
+  ></ion-input>
+
+  <p class="section-label">Color</p>
+  <div class="colors">
+    @for (color of colors; track color) {
+      <button
+        type="button"
+        class="color-swatch"
+        [class.selected]="selectedColor() === color"
+        [style.background]="color"
+        [attr.aria-label]="'Color ' + color"
+        (click)="selectColor(color)"
+      ></button>
+    }
+  </div>
+
+  <p class="section-label">Vista previa</p>
+  <div class="preview">
+    <span class="preview-dot" [style.background]="selectedColor()"></span>
+    <span class="preview-name">{{ previewName() }}</span>
+  </div>
+
+  @if (formError()) {
+    <ion-text color="danger">
+      <p>{{ formError() }}</p>
+    </ion-text>
+  }
+
+  <ion-button expand="block" [disabled]="!name().trim()" (click)="save()">Guardar</ion-button>
+</ion-content>

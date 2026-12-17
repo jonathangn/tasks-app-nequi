@@ -1,11 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
+  IonButtons,
   IonButton,
   IonContent,
   IonFooter,
   IonHeader,
   IonInput,
   IonList,
+  IonRouterLink,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
@@ -15,14 +18,17 @@ import { TaskItemComponent } from './task-item.component';
 @Component({
   selector: 'app-tasks-page',
   imports: [
+    IonButtons,
     IonButton,
     IonContent,
     IonFooter,
     IonHeader,
     IonInput,
     IonList,
+    IonRouterLink,
     IonTitle,
     IonToolbar,
+    RouterLink,
     TaskItemComponent,
   ],
   templateUrl: './tasks.page.html',

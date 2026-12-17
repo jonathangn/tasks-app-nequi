@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { IonButton, IonCheckbox, IonInput, provideIonicAngular } from '@ionic/angular';
 import type { Task } from '../../core/models';
 import { TaskStore } from '../../core/task-store';
@@ -46,7 +47,11 @@ describe('TasksPage', () => {
 
     await TestBed.configureTestingModule({
       imports: [TasksPage],
-      providers: [provideIonicAngular({}), { provide: TaskStore, useValue: fakeStore }],
+      providers: [
+        provideIonicAngular({}),
+        provideRouter([]),
+        { provide: TaskStore, useValue: fakeStore },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TasksPage);
@@ -72,7 +77,8 @@ describe('TasksPage', () => {
     });
     fixture.detectChanges();
 
-    const button = fixture.debugElement.query(By.directive(IonButton));
+    const buttons = fixture.debugElement.queryAll(By.directive(IonButton));
+    const button = buttons[buttons.length - 1];
     button.triggerEventHandler('click', { target: button.nativeElement });
 
     expect(fakeStore.addTask).toHaveBeenCalledWith('Nueva tarea');
@@ -102,5 +108,15 @@ describe('TasksPage', () => {
 
     expect(fakeStore.toggleTask).toHaveBeenCalledWith('task-1');
     expect(fakeStore.deleteTask).toHaveBeenCalledWith('task-1');
+  });
+
+  it('muestra el enlace a categorías en el header', () => {
+    const buttons = fixture.debugElement.queryAll(By.css('ion-button'));
+    const categoriesButton = buttons.find((button) =>
+      button.nativeElement.textContent?.includes('Categorías'),
+    );
+
+    expect(categoriesButton).toBeTruthy();
+    expect(categoriesButton?.nativeElement.href).toContain('/categories');
   });
 });

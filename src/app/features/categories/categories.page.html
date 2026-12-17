@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tasks"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Categorías</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-list>
+    @for (category of store.categories(); track category.id) {
+      <ion-item-sliding #slider>
+        <ion-item>
+          <span
+            slot="start"
+            class="dot"
+            [style.background]="category.color"
+            aria-hidden="true"
+          ></span>
+          <ion-label>{{ category.name }}</ion-label>
+          <ion-badge slot="end">{{ countFor(category.id) }}</ion-badge>
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option (click)="slider.close(); openEdit(category)">Editar</ion-item-option>
+          <ion-item-option color="danger" (click)="slider.close(); askDelete(category)">
+            Eliminar
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    } @empty {
+      <ion-item>
+        <ion-label>No hay categorías</ion-label>
+      </ion-item>
+    }
+  </ion-list>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="openCreate()" aria-label="Nueva categoría">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
+
+<ion-alert
+  [isOpen]="pendingDelete() !== null"
+  header="Eliminar categoría"
+  [message]="deleteMessage()"
+  [buttons]="deleteButtons"
+  (didDismiss)="cancelDelete()"
+></ion-alert>
