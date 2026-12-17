@@ -69,7 +69,7 @@ test('crea categoría, asigna tareas, filtra y persiste', async ({ page }) => {
   await addTask(page, 'Pagar luz');
   const luzTask = page.locator('app-task-item').filter({ hasText: 'Pagar luz' });
   await expect(luzTask).toBeVisible();
-  await expect(luzTask.locator('.task-category')).toHaveCount(0);
+  await expect(luzTask.locator('.category-dot')).toHaveCount(0);
   await shot(page, '01-tareas-con-categorias');
 
   await page.locator('ion-chip').filter({ hasText: 'Trabajo' }).click();

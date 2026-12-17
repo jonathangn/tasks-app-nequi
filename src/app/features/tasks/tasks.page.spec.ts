@@ -1,3 +1,4 @@
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -117,6 +118,18 @@ describe('TasksPage', () => {
     fixture = TestBed.createComponent(TasksPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    const viewport = fixture.debugElement.query(By.directive(CdkVirtualScrollViewport));
+    Object.defineProperty(viewport.nativeElement, 'clientHeight', {
+      configurable: true,
+      value: 600,
+    });
+    await Promise.resolve();
+    viewport.componentInstance.checkViewportSize();
+    for (let i = 0; i < 3; i++) {
+      await Promise.resolve();
+      fixture.detectChanges();
+    }
   });
 
   it('renderiza las tareas del store', () => {

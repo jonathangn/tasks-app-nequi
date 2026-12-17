@@ -1,9 +1,12 @@
+cdk-virtual-scroll-viewport {
+  height: 100%;
+}
+
 .chip-rail {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 4px;
+  padding-inline: 8px;
 }
 
 .chip-rail ion-chip {

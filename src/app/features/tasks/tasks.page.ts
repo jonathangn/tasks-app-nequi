@@ -1,3 +1,4 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { Component, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ActionSheetController } from '@ionic/angular/action-sheet-controller';
@@ -44,6 +45,7 @@ import { TaskItemComponent } from './task-item.component';
     IonTitle,
     IonToolbar,
     RouterLink,
+    ScrollingModule,
     TaskItemComponent,
   ],
   templateUrl: './tasks.page.html',
@@ -64,6 +66,8 @@ export class TasksPage {
     source: this.store.categoryFilter,
     computation: (filter) => (filter === 'all' || filter === 'none' ? null : filter),
   });
+
+  protected trackById = (_: number, task: Task): string => task.id;
 
   protected countFor(categoryId: string): number {
     return this.store.counts().byCategory.get(categoryId) ?? 0;

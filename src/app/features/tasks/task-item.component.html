@@ -8,12 +8,12 @@
     ></ion-checkbox>
     <ion-label [class.done]="task().done">
       <div class="task-title">{{ task().title }}</div>
-      @if (category(); as category) {
-        <div class="task-category">
+      <div class="task-category">
+        @if (category(); as category) {
           <span class="category-dot" [style.background]="category.color" aria-hidden="true"></span>
           <span>{{ category.name }}</span>
-        </div>
-      }
+        }
+      </div>
     </ion-label>
   </ion-item>
   <ion-item-options side="end">

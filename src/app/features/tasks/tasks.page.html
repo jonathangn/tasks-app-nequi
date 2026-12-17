@@ -10,42 +10,49 @@
       <ion-button routerLink="/categories">Categorías</ion-button>
     </ion-buttons>
   </ion-toolbar>
+  <ion-toolbar>
+    <div class="chip-rail">
+      <ion-chip [class.active]="store.categoryFilter() === 'all'" (click)="setFilter('all')">
+        <ion-label>Todas ({{ store.tasks().length }})</ion-label>
+      </ion-chip>
+
+      @for (category of store.categories(); track category.id) {
+        <ion-chip
+          [class.active]="store.categoryFilter() === category.id"
+          (click)="setFilter(category.id)"
+        >
+          <span class="chip-dot" [style.background]="category.color" aria-hidden="true"></span>
+          <ion-label>{{ category.name }} ({{ countFor(category.id) }})</ion-label>
+        </ion-chip>
+      }
+
+      <ion-chip [class.active]="store.categoryFilter() === 'none'" (click)="setFilter('none')">
+        <ion-label>Sin categoría ({{ store.counts().uncategorized }})</ion-label>
+      </ion-chip>
+
+      <ion-chip (click)="openCreateCategory()">+ Nueva</ion-chip>
+    </div>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <div class="chip-rail">
-    <ion-chip [class.active]="store.categoryFilter() === 'all'" (click)="setFilter('all')">
-      <ion-label>Todas ({{ store.tasks().length }})</ion-label>
-    </ion-chip>
-
-    @for (category of store.categories(); track category.id) {
-      <ion-chip
-        [class.active]="store.categoryFilter() === category.id"
-        (click)="setFilter(category.id)"
-      >
-        <span class="chip-dot" [style.background]="category.color" aria-hidden="true"></span>
-        <ion-label>{{ category.name }} ({{ countFor(category.id) }})</ion-label>
-      </ion-chip>
-    }
-
-    <ion-chip [class.active]="store.categoryFilter() === 'none'" (click)="setFilter('none')">
-      <ion-label>Sin categoría ({{ store.counts().uncategorized }})</ion-label>
-    </ion-chip>
-
-    <ion-chip (click)="openCreateCategory()">+ Nueva</ion-chip>
-  </div>
-
-  <ion-list>
-    @for (t of store.filteredTasks(); track t.id) {
+<ion-content [scrollY]="false">
+  <cdk-virtual-scroll-viewport
+    class="ion-content-scroll-host"
+    itemSize="64"
+    minBufferPx="400"
+    maxBufferPx="800"
+  >
+    <ion-list>
       <app-task-item
+        *cdkVirtualFor="let t of store.filteredTasks(); trackBy: trackById; templateCacheSize: 40"
         [task]="t"
         [category]="t.categoryId ? store.categoryById().get(t.categoryId) : undefined"
         (toggled)="store.toggleTask(t.id)"
         (deleted)="store.deleteTask(t.id)"
         (selected)="openTaskActions(t)"
       />
-    }
-  </ion-list>
+    </ion-list>
+  </cdk-virtual-scroll-viewport>
 </ion-content>
 
 <ion-footer>
