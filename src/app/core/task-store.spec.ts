@@ -303,4 +303,17 @@ describe('TaskStore', () => {
     expect(storage.writeSpy).toHaveBeenCalledTimes(1);
     expect(storage.writeSpy).toHaveBeenCalledWith('tasks:v1', store.tasks());
   });
+
+  it('flush escribe de inmediato sin esperar el debounce', async () => {
+    vi.useFakeTimers();
+    const storage = new InMemoryStorage();
+    const store = new TaskStore(storage);
+    store.addTask('Urgente');
+
+    await store.flush();
+    expect(storage.writeSpy).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(300);
+    expect(storage.writeSpy).toHaveBeenCalledTimes(1);
+  });
 });

@@ -288,8 +288,8 @@ export class TaskStore {
     this.persist$.next();
   }
 
-  // Persiste solo las claves marcadas como sucias.
-  private async flush(): Promise<void> {
+  // Persiste de inmediato lo pendiente (también se usa al pausar la app).
+  public async flush(): Promise<void> {
     const keys = [...this.dirtyKeys];
     this.dirtyKeys.clear();
 
