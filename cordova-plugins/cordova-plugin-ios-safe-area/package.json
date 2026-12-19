@@ -1,0 +1,30 @@
+{
+  "name": "cordova-plugin-ios-safe-area",
+  "version": "1.0.0",
+  "description": "Extiende el WKWebView de cordova-ios detrás de las safe areas en iPhone.",
+  "cordova": {
+    "id": "cordova-plugin-ios-safe-area",
+    "platforms": [
+      "ios"
+    ]
+  },
+  "engines": [
+    {
+      "name": "cordova",
+      "version": ">=12.0.0"
+    },
+    {
+      "name": "cordova-ios",
+      "version": ">=8.0.0"
+    }
+  ],
+  "keywords": [
+    "cordova",
+    "cordova-ios",
+    "ios",
+    "safe-area",
+    "webview",
+    "viewport-fit"
+  ],
+  "license": "MIT"
+}

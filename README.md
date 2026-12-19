@@ -2,7 +2,7 @@
 
 Aplicación de tareas (To-Do) construida con **Ionic 9 + Angular 22** como solución a la prueba técnica de Desarrollador Front-end Senior de Nequi.
 
-> Estado: **versión 1.0** — tareas con categorías, filtros con contadores, acciones por tarea y gestión de categorías con persistencia local; lista virtualizada probada con 5.000 tareas; feature flag `categories_enabled` con Firebase Remote Config; builds Cordova para Android e iOS generados por CI.
+> Estado: **versión 1.1** — tareas con categorías, filtros con contadores, acciones por tarea y gestión de categorías con persistencia local; lista virtualizada probada con 5.000 tareas; feature flag `categories_enabled` con Firebase Remote Config; builds Cordova para Android e iOS generados por CI; WebView iOS a pantalla completa con safe areas.
 
 ## Descargas
 
@@ -85,6 +85,8 @@ npm run ios:ipa                       # IPA sin firma en dist/Tareas-unsigned.ip
 ```
 
 Para correrla en un iPhone real, abre `platforms/ios/*.xcworkspace` (o `.xcodeproj`) en Xcode, elige tu Apple ID en _Signing & Capabilities_ y ejecuta.
+
+El plugin local `cordova-plugins/cordova-plugin-ios-safe-area` extiende el WKWebView detrás de las safe areas en iPhone (notch/Dynamic Island e indicador inferior) y desactiva los insets automáticos; Ionic compensa el contenido con `viewport-fit=cover` y `env(safe-area-inset-*)`.
 
 ## Remote Config (Firebase)
 

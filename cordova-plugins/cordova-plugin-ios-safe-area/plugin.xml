@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        id="cordova-plugin-ios-safe-area"
+        version="1.0.0">
+    <name>IOSSafeAreaWebView</name>
+    <description>Extiende el WKWebView detrás de las safe areas en iPhone y desactiva los insets automáticos de iOS.</description>
+    <license>MIT</license>
+    <keywords>cordova,ios,safe-area,webview,viewport-fit</keywords>
+
+    <platform name="ios">
+        <config-file target="config.xml" parent="/*">
+            <feature name="IOSSafeAreaWebView">
+                <param name="ios-package" value="CDVIOSSafeAreaWebView" />
+                <param name="onload" value="true" />
+            </feature>
+        </config-file>
+        <header-file src="src/ios/CDVIOSSafeAreaWebView.h" />
+        <source-file src="src/ios/CDVIOSSafeAreaWebView.m" />
+    </platform>
+</plugin>

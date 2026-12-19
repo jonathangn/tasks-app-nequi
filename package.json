@@ -23,6 +23,7 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@ionic/angular": "^9.1.0",
+    "cordova-plugin-ios-safe-area": "file:cordova-plugins/cordova-plugin-ios-safe-area",
     "firebase": "^13.5.1",
     "idb-keyval": "^6.3.0",
     "ionicons": "^8.1.1",
@@ -49,6 +50,8 @@
       "android",
       "ios"
     ],
-    "plugins": {}
+    "plugins": {
+      "cordova-plugin-ios-safe-area": {}
+    }
   }
 }
